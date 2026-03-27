@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fallout CAMP Build Wheel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      background: radial-gradient(circle at top, #1f2a1f, #0d0d0d);
+      color: #9cff57;
+    }
+    h1 { letter-spacing: 2px; }
+    canvas {
+      margin-top: 20px;
+      border: 6px solid #9cff57;
+      border-radius: 50%;
+      box-shadow: 0 0 25px #9cff57;
+    }
+    button {
+      margin: 10px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #9cff57;
+      color: #000;
+      font-weight: bold;
+    }
+    input {
+      padding: 8px;
+      width: 250px;
+      border-radius: 6px;
+      border: none;
+      margin-top: 10px;
+    }
+    #result { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <h1>☢️ CAMP Build Wheel ☢️</h1>
+
+  <canvas id="wheel" width="500" height="500"></canvas>
+
+  <div>
+    <button onclick="spinWheel()">🎡 Spin</button>
+    <button onclick="addOption()">➕ Add Theme</button>
+    <button onclick="removeOption()">➖ Remove Last</button>
+  </div>
+
+  <input id="newOption" placeholder="Add custom theme..." />
+
+  <h2 id="result"></h2>
+
+  <script>
+    let options = [
+      "Abandoned Reclaimed Camp",
+      "Wasteland Carnival",
+      "Secret Lab",
+      "Haunted House",
+      "Cult Compound",
+      "Time Glitch Build",
+      "Optical Illusion CAMP",
+      "Miniature World",
+      "Underground Market",
+      "Pre-War Luxury Home",
+      "Swamp Witch Hut",
+      "Game Show Arena",
+      "Vault Experiment",
+      "Crazy Scientist Lab",
+      "Toy Shop (Creepy)",
+      "Trap CAMP (Fun)",
+      "No Walls Challenge",
+      "Tiny CAMP",
+      "Budget Build",
+      "One Room Story"
+    ];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    let angle = 0;
+
+    function drawWheel() {
+      const arc = Math.PI * 2 / options.length;
+      for (let i = 0; i < options.length; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = i % 2 === 0 ? "#2d5a2d" : "#1a3d1a";
+        ctx.moveTo(250, 250);
+        ctx.arc(250, 250, 250, i * arc, (i + 1) * arc);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(250, 250);
+        ctx.rotate(i * arc + arc / 2);
+        ctx.fillStyle = "#9cff57";
+        ctx.font = "12px Orbitron";
+        ctx.fillText(options[i], 90, 5);
+        ctx.restore();
+      }
+    }
+
+    function spinWheel() {
+      let spin = Math.random() * 3000 + 3000;
+      let start = null;
+
+      function animate(timestamp) {
+        if (!start) start = timestamp;
+        let progress = timestamp - start;
+        angle = spin * Math.exp(-progress / 2000);
+
+        ctx.clearRect(0, 0, 500, 500);
+        ctx.save();
+        ctx.translate(250, 250);
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.translate(-250, -250);
+        drawWheel();
+        ctx.restore();
+
+        if (progress < 4000) {
+          requestAnimationFrame(animate);
+        } else {
+          let index = Math.floor((options.length - (angle % 360) / 360 * options.length) % options.length);
+          const resultText = "🎯 Build: " + options[index];
+          document.getElementById("result").innerText = resultText;
+
+          // Save last result for sharing
+          localStorage.setItem("lastResult", resultText);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function addOption() {
+      const input = document.getElementById("newOption");
+      if (input.value.trim() !== "") {
+        options.push(input.value.trim());
+        input.value = "";
+        redraw();
+      }
+    }
+
+    function removeOption() {
+      options.pop();
+      redraw();
+    }
+
+    function redraw() {
+      ctx.clearRect(0, 0, 500, 500);
+      drawWheel();
+    }
+
+    // Load last result if exists
+    window.onload = () => {
+      drawWheel();
+      const last = localStorage.getItem("lastResult");
+      if (last) document.getElementById("result").innerText = last;
+    };
+  </script>
+</body>
+</html>
